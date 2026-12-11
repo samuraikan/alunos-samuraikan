@@ -22,7 +22,6 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
-    /* Cabeçalho Institucional */
     .dojo-header {
       background: linear-gradient(135deg, var(--samurai-black) 0%, #242424 100%);
       border-bottom: 4px solid var(--samurai-red);
@@ -38,13 +37,11 @@
       font-weight: 700;
     }
 
-    /* Filtro de busca */
     .search-box:focus {
       border-color: var(--samurai-red);
       box-shadow: 0 0 0 0.2rem rgba(200, 16, 46, 0.2);
     }
 
-    /* Separador Alfabético */
     .letter-divider {
       display: flex;
       align-items: center;
@@ -68,7 +65,6 @@
       margin-left: 0.75rem;
     }
 
-    /* Card do Aluno */
     .student-card {
       background: #FFFFFF;
       border: 1px solid #E4E4E8;
@@ -132,7 +128,6 @@
       color: #FFFFFF;
     }
 
-    /* Representação Visual das Faixas */
     .belt-pill {
       display: inline-flex;
       align-items: center;
@@ -141,7 +136,7 @@
       border-radius: 50px;
       font-size: 0.82rem;
       font-weight: 600;
-      border: 1px solid rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.14);
     }
 
     .belt-dot {
@@ -149,10 +144,10 @@
       height: 11px;
       border-radius: 50%;
       display: inline-block;
-      border: 1px solid rgba(0,0,0,0.25);
+      border: 1px solid rgba(0,0,0,0.28);
+      flex-shrink: 0;
     }
 
-    /* Modal */
     .modal-header-samurai {
       background-color: var(--samurai-black);
       color: #FFFFFF;
@@ -172,7 +167,7 @@
 
     .belt-step {
       font-size: 0.8rem;
-      padding: 0.25rem 0.6rem;
+      padding: 0.25rem 0.65rem;
       border-radius: 6px;
       background-color: #F0F0F3;
       color: #333;
@@ -188,7 +183,6 @@
 </head>
 <body>
 
-  <!-- Cabeçalho -->
   <header class="dojo-header py-4 shadow-sm">
     <div class="container">
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -209,7 +203,6 @@
     </div>
   </header>
 
-  <!-- Conteúdo Principal -->
   <main class="container py-4">
     <div id="loadingState" class="text-center py-5">
       <div class="spinner-border text-danger" role="status">
@@ -226,7 +219,6 @@
     <div id="listaAlunos"></div>
   </main>
 
-  <!-- Rodapé -->
   <footer class="text-center text-muted small py-4 border-top mt-5">
     <div class="container">
       Judô Samuraikan &bull; Juazeiro - BA
@@ -324,21 +316,24 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
   <script>
-    // =========================================================================
-    // COLE ABAIXO A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT
-    // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-QkgWhRC2e1AE_bb6qGg5GWbvjXC5kk7w1ajwSmxFhZTK0yzV-aFA4kkKUnj-fvOw/exec';
 
+    // Paleta de cores para todas as faixas e pontas do dojo
     const CORES_FAIXAS = {
-      'branca':  { bg: '#FFFFFF', text: '#121212', dot: '#FFFFFF' },
-      'cinza':   { bg: '#E5E7EB', text: '#1F2937', dot: '#6B7280' },
-      'azul':    { bg: '#DBEAFE', text: '#1E3A8A', dot: '#2563EB' },
-      'amarela': { bg: '#FEF3C7', text: '#78350F', dot: '#F59E0B' },
-      'laranja': { bg: '#FFEDD5', text: '#7C2D12', dot: '#EA580C' },
-      'verde':   { bg: '#DCFCE7', text: '#14532D', dot: '#16A34A' },
-      'roxa':    { bg: '#F3E8FF', text: '#581C87', dot: '#9333EA' },
-      'marrom':  { bg: '#EFEBE9', text: '#3E2723', dot: '#6D4C41' },
-      'preta':   { bg: '#121212', text: '#FFFFFF', dot: '#C8102E' }
+      'branca':                { bg: '#FFFFFF', text: '#121212', dot: '#FFFFFF' },
+      'bordô':                 { bg: '#FCE7F3', text: '#500724', dot: '#881337' },
+      'branca ponta cinza':    { bg: '#F9FAFB', text: '#1F2937', dot: '#9CA3AF' },
+      'cinza':                 { bg: '#E5E7EB', text: '#1F2937', dot: '#6B7280' },
+      'cinza ponta azul':      { bg: '#E0E7FF', text: '#1E3A8A', dot: '#3B82F6' },
+      'azul':                  { bg: '#DBEAFE', text: '#1E3A8A', dot: '#2563EB' },
+      'azul ponta amarela':    { bg: '#FEF9C3', text: '#713F12', dot: '#EAB308' },
+      'amarela':               { bg: '#FEF3C7', text: '#78350F', dot: '#F59E0B' },
+      'amarela ponta laranja': { bg: '#FFEDD5', text: '#7C2D12', dot: '#F97316' },
+      'laranja':               { bg: '#FFEDD5', text: '#7C2D12', dot: '#EA580C' },
+      'verde':                 { bg: '#DCFCE7', text: '#14532D', dot: '#16A34A' },
+      'roxa':                  { bg: '#F3E8FF', text: '#581C87', dot: '#9333EA' },
+      'marrom':                { bg: '#EFEBE9', text: '#3E2723', dot: '#6D4C41' },
+      'preta':                 { bg: '#121212', text: '#FFFFFF', dot: '#C8102E' }
     };
 
     let todosAlunos = [];
@@ -346,7 +341,7 @@
     const modalInstance = new bootstrap.Modal(document.getElementById('modalAluno'));
 
     function criarBadgeFaixa(nomeFaixa) {
-      const chave = (nomeFaixa || '').toLowerCase();
+      const chave = (nomeFaixa || '').replace(/\s+/g, ' ').trim().toLowerCase();
       const estilo = CORES_FAIXAS[chave] || { bg: '#F3F4F6', text: '#111827', dot: '#9CA3AF' };
       return `
         <span class="belt-pill" style="background-color: ${estilo.bg}; color: ${estilo.text};">
