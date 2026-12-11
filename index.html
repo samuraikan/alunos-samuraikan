@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal dos Alunos | Judô Samuraikan</title>
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --samurai-red: #C8102E;
+      --samurai-red-dark: #9B0C23;
+      --samurai-black: #121212;
+      --samurai-bg: #F5F5F7;
+    }
+
+    body {
+      background-color: var(--samurai-bg);
+      color: var(--samurai-black);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Cabeçalho Institucional */
+    .dojo-header {
+      background: linear-gradient(135deg, var(--samurai-black) 0%, #242424 100%);
+      border-bottom: 4px solid var(--samurai-red);
+      color: #FFFFFF;
+    }
+
+    .dojo-badge {
+      background-color: var(--samurai-red);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Filtro de busca */
+    .search-box:focus {
+      border-color: var(--samurai-red);
+      box-shadow: 0 0 0 0.2rem rgba(200, 16, 46, 0.2);
+    }
+
+    /* Separador Alfabético */
+    .letter-divider {
+      display: flex;
+      align-items: center;
+      margin: 1.75rem 0 1rem;
+    }
+
+    .letter-badge {
+      background-color: var(--samurai-black);
+      color: #FFFFFF;
+      border-left: 4px solid var(--samurai-red);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.25rem 0.85rem;
+      border-radius: 4px;
+    }
+
+    .letter-line {
+      flex-grow: 1;
+      height: 1px;
+      background-color: #D8D8DF;
+      margin-left: 0.75rem;
+    }
+
+    /* Card do Aluno */
+    .student-card {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E8;
+      border-left: 5px solid var(--samurai-black);
+      border-radius: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-left-color 0.15s ease;
+    }
+
+    .student-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+      border-left-color: var(--samurai-red);
+    }
+
+    .student-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid var(--samurai-black);
+      flex-shrink: 0;
+      background-color: #1E1E1E;
+    }
+
+    .student-avatar-fallback {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background-color: var(--samurai-black);
+      color: #FFFFFF;
+      border: 2px solid var(--samurai-red);
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid var(--samurai-red);
+      flex-shrink: 0;
+    }
+
+    .btn-samurai {
+      background-color: var(--samurai-red);
+      border-color: var(--samurai-red);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-samurai:hover, .btn-samurai:focus {
+      background-color: var(--samurai-red-dark);
+      border-color: var(--samurai-red-dark);
+      color: #FFFFFF;
+    }
+
+    /* Representação Visual das Faixas */
+    .belt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    .belt-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.25);
+    }
+
+    /* Modal */
+    .modal-header-samurai {
+      background-color: var(--samurai-black);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--samurai-red);
+    }
+
+    .modal-header-samurai .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .sensei-note-box {
+      background-color: #FFF5F6;
+      border-left: 4px solid var(--samurai-red);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .belt-step {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background-color: #F0F0F3;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .belt-step.next {
+      background-color: var(--samurai-red);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho -->
+  <header class="dojo-header py-4 shadow-sm">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <span class="badge dojo-badge mb-2">Acompanhamento Pedagógico</span>
+          <h1 class="h3 mb-1 fw-bold">Judô Samuraikan</h1>
+          <p class="text-white-50 mb-0 small">Consulta de graduação, evolução técnica e observações do Sensei</p>
+        </div>
+        <div class="w-100" style="max-width: 340px;">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" id="campoBusca" class="form-control border-start-0 search-box" placeholder="Buscar aluno pelo nome..." aria-label="Buscar aluno">
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="container py-4">
+    <div id="loadingState" class="text-center py-5">
+      <div class="spinner-border text-danger" role="status">
+        <span class="visually-hidden">Carregando...</span>
+      </div>
+      <p class="mt-2 text-muted small">Carregando lista de alunos...</p>
+    </div>
+
+    <div id="errorState" class="alert alert-danger d-none" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <span id="errorMessage">Não foi possível carregar os dados dos alunos.</span>
+    </div>
+
+    <div id="listaAlunos"></div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="text-center text-muted small py-4 border-top mt-5">
+    <div class="container">
+      Judô Samuraikan &bull; Juazeiro - BA
+    </div>
+  </footer>
+
+  <!-- Modal Saiba Mais -->
+  <div class="modal fade" id="modalAluno" tabindex="-1" aria-labelledby="modalAlunoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header modal-header-samurai">
+          <div class="d-flex align-items-center gap-3">
+            <img id="modalFotoAluno" src="" alt="" class="modal-avatar d-none">
+            <div>
+              <h5 class="modal-title fw-bold mb-0" id="modalAlunoTitulo">Nome do Aluno</h5>
+              <small class="text-white-50" id="modalAlunoSubtitulo">Idade e Graduação Atual</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div id="areaPin" class="d-none py-3">
+            <div class="text-center mb-3">
+              <i class="bi bi-shield-lock-fill text-danger fs-1"></i>
+              <h6 class="fw-bold mt-2">Acesso Restrito aos Responsáveis</h6>
+              <p class="text-muted small mb-0">Digite o código de acesso fornecido pela secretaria do dojo.</p>
+            </div>
+            <form id="formPin" class="mx-auto" style="max-width: 280px;">
+              <div class="mb-3">
+                <input type="password" id="inputPin" class="form-control text-center fw-bold fs-5" placeholder="Código PIN" required>
+              </div>
+              <div id="erroPin" class="text-danger small text-center mb-2 d-none">Código incorreto. Tente novamente.</div>
+              <button type="submit" id="btnValidarPin" class="btn btn-samurai w-100">Acessar Boletim</button>
+            </form>
+          </div>
+
+          <div id="areaDetalhes" class="d-none">
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded border h-100">
+                  <span class="text-muted text-uppercase small fw-bold d-block mb-1">Graduação Atual</span>
+                  <div id="detalheFaixaAtual"></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded border h-100">
+                  <span class="text-muted text-uppercase small fw-bold d-block mb-1">Próximo Exame</span>
+                  <div id="detalheProximaFaixa"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <h6 class="fw-bold small text-uppercase text-muted mb-2">
+                <i class="bi bi-flag-fill text-danger me-1"></i> Caminho até a Faixa Preta (Graduações Restantes)
+              </h6>
+              <div id="detalheFaixasRestantes" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <h6 class="fw-bold mb-1">
+                  <i class="bi bi-award-fill text-danger me-1"></i> Desempenho Técnico
+                </h6>
+                <p id="detalheDesempenho" class="text-secondary small mb-0"></p>
+              </div>
+              <div class="col-md-6">
+                <h6 class="fw-bold mb-1">
+                  <i class="bi bi-person-check-fill text-danger me-1"></i> Comportamento e Disciplina
+                </h6>
+                <p id="detalheComportamento" class="text-secondary small mb-0"></p>
+              </div>
+            </div>
+
+            <div class="sensei-note-box">
+              <h6 class="fw-bold text-dark mb-1">
+                <i class="bi bi-chat-square-quote-fill text-danger me-1"></i> Observação do Professor
+              </h6>
+              <p id="detalheObservacao" class="mb-0 text-dark small"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-dark btn-sm" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <script>
+    // =========================================================================
+    // COLE ABAIXO A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-QkgWhRC2e1AE_bb6qGg5GWbvjXC5kk7w1ajwSmxFhZTK0yzV-aFA4kkKUnj-fvOw/exec';
+
+    const CORES_FAIXAS = {
+      'branca':  { bg: '#FFFFFF', text: '#121212', dot: '#FFFFFF' },
+      'cinza':   { bg: '#E5E7EB', text: '#1F2937', dot: '#6B7280' },
+      'azul':    { bg: '#DBEAFE', text: '#1E3A8A', dot: '#2563EB' },
+      'amarela': { bg: '#FEF3C7', text: '#78350F', dot: '#F59E0B' },
+      'laranja': { bg: '#FFEDD5', text: '#7C2D12', dot: '#EA580C' },
+      'verde':   { bg: '#DCFCE7', text: '#14532D', dot: '#16A34A' },
+      'roxa':    { bg: '#F3E8FF', text: '#581C87', dot: '#9333EA' },
+      'marrom':  { bg: '#EFEBE9', text: '#3E2723', dot: '#6D4C41' },
+      'preta':   { bg: '#121212', text: '#FFFFFF', dot: '#C8102E' }
+    };
+
+    let todosAlunos = [];
+    let alunoSelecionado = null;
+    const modalInstance = new bootstrap.Modal(document.getElementById('modalAluno'));
+
+    function criarBadgeFaixa(nomeFaixa) {
+      const chave = (nomeFaixa || '').toLowerCase();
+      const estilo = CORES_FAIXAS[chave] || { bg: '#F3F4F6', text: '#111827', dot: '#9CA3AF' };
+      return `
+        <span class="belt-pill" style="background-color: ${estilo.bg}; color: ${estilo.text};">
+          <span class="belt-dot" style="background-color: ${estilo.dot};"></span>
+          Faixa ${nomeFaixa}
+        </span>
+      `;
+    }
+
+    function criarElementoFotoCard(aluno) {
+      if (aluno.foto) {
+        return `
+          <img
+            src="${aluno.foto}"
+            alt="Foto de ${aluno.nome}"
+            class="student-avatar"
+            loading="lazy"
+            onerror="this.outerHTML='<div class=&quot;student-avatar-fallback&quot;>${aluno.iniciais}</div>'"
+          >
+        `;
+      }
+      return `<div class="student-avatar-fallback">${aluno.iniciais}</div>`;
+    }
+
+    async function carregarAlunos() {
+      const loading = document.getElementById('loadingState');
+      const errorBox = document.getElementById('errorState');
+
+      try {
+        const resposta = await fetch(`${APPS_SCRIPT_URL}?action=listar`);
+        const json = await resposta.json();
+
+        if (json.status !== 'ok') {
+          throw new Error(json.mensagem || 'Erro ao ler dados da planilha.');
+        }
+
+        todosAlunos = json.alunos || [];
+        loading.classList.add('d-none');
+        renderizarLista(todosAlunos);
+
+      } catch (err) {
+        loading.classList.add('d-none');
+        errorBox.classList.remove('d-none');
+        document.getElementById('errorMessage').textContent =
+          'Erro ao carregar lista: ' + err.message;
+      }
+    }
+
+    function renderizarLista(lista) {
+      const container = document.getElementById('listaAlunos');
+      container.innerHTML = '';
+
+      if (lista.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            Nenhum aluno encontrado.
+          </div>
+        `;
+        return;
+      }
+
+      const grupos = {};
+      lista.forEach(aluno => {
+        const letra = aluno.nome.charAt(0).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (!grupos[letra]) grupos[letra] = [];
+        grupos[letra].push(aluno);
+      });
+
+      Object.keys(grupos).sort().forEach(letra => {
+        const divisor = document.createElement('div');
+        divisor.className = 'letter-divider';
+        divisor.innerHTML = `
+          <span class="letter-badge">${letra}</span>
+          <div class="letter-line"></div>
+        `;
+        container.appendChild(divisor);
+
+        const row = document.createElement('div');
+        row.className = 'row g-3';
+
+        grupos[letra].forEach(aluno => {
+          const col = document.createElement('div');
+          col.className = 'col-12 col-md-6 col-lg-4';
+
+          col.innerHTML = `
+            <div class="student-card p-3 h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                ${criarElementoFotoCard(aluno)}
+                <div class="min-w-0">
+                  <h2 class="h6 fw-bold mb-2 text-dark text-truncate">${aluno.nome}</h2>
+                  <div>${criarBadgeFaixa(aluno.faixaAtual)}</div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end pt-2 border-top">
+                <button type="button" class="btn btn-samurai btn-sm px-3" onclick="abrirDetalhes(${aluno.id})">
+                  Saiba mais <i class="bi bi-chevron-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+          `;
+          row.appendChild(col);
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function abrirDetalhes(id) {
+      alunoSelecionado = todosAlunos.find(a => a.id === id);
+      if (!alunoSelecionado) return;
+
+      document.getElementById('modalAlunoTitulo').textContent = alunoSelecionado.nome;
+      const textoIdade = alunoSelecionado.idade !== null ? `${alunoSelecionado.idade} anos` : 'Idade não informada';
+      document.getElementById('modalAlunoSubtitulo').textContent = `${textoIdade} • Faixa ${alunoSelecionado.faixaAtual}`;
+
+      const modalFoto = document.getElementById('modalFotoAluno');
+      if (alunoSelecionado.foto) {
+        modalFoto.src = alunoSelecionado.foto;
+        modalFoto.alt = `Foto de ${alunoSelecionado.nome}`;
+        modalFoto.classList.remove('d-none');
+      } else {
+        modalFoto.src = '';
+        modalFoto.classList.add('d-none');
+      }
+
+      const areaPin = document.getElementById('areaPin');
+      const areaDetalhes = document.getElementById('areaDetalhes');
+      document.getElementById('erroPin').classList.add('d-none');
+      document.getElementById('inputPin').value = '';
+
+      if (alunoSelecionado.requerPin && !alunoSelecionado.detalhes) {
+        areaPin.classList.remove('d-none');
+        areaDetalhes.classList.add('d-none');
+      } else {
+        areaPin.classList.add('d-none');
+        areaDetalhes.classList.remove('d-none');
+        preencherModalDetalhes(alunoSelecionado, alunoSelecionado.detalhes);
+      }
+
+      modalInstance.show();
+    }
+
+    function preencherModalDetalhes(aluno, detalhes) {
+      document.getElementById('detalheFaixaAtual').innerHTML = criarBadgeFaixa(aluno.faixaAtual);
+      document.getElementById('detalheProximaFaixa').innerHTML =
+        `<span class="fw-bold text-danger fs-6"><i class="bi bi-arrow-up-circle-fill me-1"></i>${aluno.proximaFaixa}</span>`;
+
+      const containerRestantes = document.getElementById('detalheFaixasRestantes');
+      if (aluno.faixasRestantes && aluno.faixasRestantes.length > 0) {
+        containerRestantes.innerHTML = aluno.faixasRestantes.map((faixa, index) => `
+          <span class="belt-step ${index === 0 ? 'next' : ''}">
+            ${index === 0 ? 'Próxima: ' : ''}${faixa}
+          </span>
+        `).join('');
+      } else {
+        containerRestantes.innerHTML = `<span class="text-muted small">Aluno já alcançou a graduação máxima listada.</span>`;
+      }
+
+      document.getElementById('detalheDesempenho').textContent = detalhes.desempenho;
+      document.getElementById('detalheComportamento').textContent = detalhes.comportamento;
+      document.getElementById('detalheObservacao').textContent = detalhes.observacao;
+    }
+
+    document.getElementById('formPin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!alunoSelecionado) return;
+
+      const pin = document.getElementById('inputPin').value.trim();
+      const btn = document.getElementById('btnValidarPin');
+      const erroPin = document.getElementById('erroPin');
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      erroPin.classList.add('d-none');
+
+      try {
+        const url = `${APPS_SCRIPT_URL}?action=detalhes&nome=${encodeURIComponent(alunoSelecionado.nome)}&pin=${encodeURIComponent(pin)}`;
+        const resp = await fetch(url);
+        const json = await resp.json();
+
+        if (json.status === 'ok') {
+          alunoSelecionado.detalhes = json.detalhes;
+          document.getElementById('areaPin').classList.add('d-none');
+          document.getElementById('areaDetalhes').classList.remove('d-none');
+          preencherModalDetalhes(alunoSelecionado, json.detalhes);
+        } else {
+          erroPin.textContent = json.mensagem || 'Código incorreto.';
+          erroPin.classList.remove('d-none');
+        }
+      } catch (err) {
+        erroPin.textContent = 'Erro de conexão. Tente novamente.';
+        erroPin.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Acessar Boletim';
+      }
+    });
+
+    document.getElementById('campoBusca').addEventListener('input', (e) => {
+      const termo = e.target.value.toLowerCase().trim();
+      const filtrados = todosAlunos.filter(a => a.nome.toLowerCase().includes(termo));
+      renderizarLista(filtrados);
+    });
+
+    carregarAlunos();
+  </script>
+</body>
+</html>
