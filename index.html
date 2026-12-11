@@ -181,7 +181,7 @@
         <div>
           <span class="badge dojo-badge mb-2">Acompanhamento Pedagógico</span>
           <h1 class="h3 mb-1 fw-bold">Judô Samuraikan</h1>
-          <p class="text-white-50 mb-0 small">Boletim de graduação, datas de exame, desempenho e comportamento</p>
+          <p class="text-white-50 mb-0 small">Boletim de graduação, data prevista de exame, desempenho e comportamento</p>
         </div>
         <div class="w-100" style="max-width: 340px;">
           <div class="input-group">
@@ -249,7 +249,7 @@
           </div>
 
           <div id="areaDetalhes" class="d-none">
-            <!-- Próxima Faixa e Data do Próximo Exame -->
+            <!-- Próxima Faixa e Data Prevista para o Próximo Exame -->
             <div class="row g-3 mb-4">
               <div class="col-sm-6">
                 <div class="info-box h-100">
@@ -265,7 +265,7 @@
               <div class="col-sm-6">
                 <div class="info-box h-100">
                   <span class="text-muted text-uppercase small fw-bold d-block mb-1">
-                    <i class="bi bi-calendar-event-fill text-danger me-1"></i> Data do Próximo Exame
+                    <i class="bi bi-calendar-event-fill text-danger me-1"></i> Data Prevista para o Próximo Exame
                   </span>
                   <div id="detalheDataExame" class="fw-bold fs-6 text-danger"></div>
                 </div>
@@ -317,7 +317,7 @@
 
     const CORES_FAIXAS = {
       'branca':                { bg: '#FFFFFF', text: '#121212', dot: '#FFFFFF' },
-      'bordô':                 { bg: '#FCE7F3', text: '#500724', dot: '#881337' },
+      'bordo':                 { bg: '#FCE7F3', text: '#500724', dot: '#881337' },
       'branca ponta cinza':    { bg: '#F9FAFB', text: '#1F2937', dot: '#9CA3AF' },
       'cinza':                 { bg: '#E5E7EB', text: '#1F2937', dot: '#6B7280' },
       'cinza ponta azul':      { bg: '#E0E7FF', text: '#1E3A8A', dot: '#3B82F6' },
@@ -336,8 +336,17 @@
     let alunoSelecionado = null;
     const modalInstance = new bootstrap.Modal(document.getElementById('modalAluno'));
 
+    function chaveFaixa(nomeFaixa) {
+      return (nomeFaixa || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
     function criarBadgeFaixa(nomeFaixa) {
-      const chave = (nomeFaixa || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const chave = chaveFaixa(nomeFaixa);
       const estilo = CORES_FAIXAS[chave] || { bg: '#F3F4F6', text: '#111827', dot: '#9CA3AF' };
       return `
         <span class="belt-pill" style="background-color: ${estilo.bg}; color: ${estilo.text};">
@@ -484,7 +493,7 @@
     function preencherModalDetalhes(aluno, detalhes) {
       document.getElementById('detalheFaixaAtual').innerHTML = criarBadgeFaixa(aluno.faixaAtual);
       document.getElementById('detalheProximaFaixa').innerHTML = criarBadgeFaixa(aluno.proximaFaixa);
-      document.getElementById('detalheDataExame').textContent = detalhes.proximoExame;
+      document.getElementById('detalheDataExame').textContent = detalhes.dataPrevistaExame;
       document.getElementById('detalheDesempenho').textContent = detalhes.desempenho;
       document.getElementById('detalheComportamento').textContent = detalhes.comportamento;
       document.getElementById('detalheObservacao').textContent = detalhes.observacao;
